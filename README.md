@@ -11,7 +11,7 @@ An asynchronous job service built with **Java 21, Spring Boot, PostgreSQL, and R
 | **800 jobs/sec** | 798.62 jobs/sec processing 10,000 already-queued jobs with four workers | [Capacity results](docs/advanced-performance.md#method-and-final-capacity-cases) |
 | **103,000 jobs verified** | Eleven completed capacity runs, plus 4,436 separately verified warm-up jobs | [Workload audit](docs/evidence/advanced/capacity/audit.json) |
 | **100/100 failure trials passed** | 800/800 accepted jobs completed correctly; zero observed job loss or duplicate successful attempts | [Fault-injection results](docs/evidence/advanced/fault-100/README.md) |
-| **336 automated tests passed** | 303 Java tests and 33 Python tests, plus five packaged API workflows | [CI verification](docs/evidence/advanced/implementation-ci.json) |
+| **338 automated tests passed** | 305 Java tests and 33 Python tests, plus five packaged API workflows | [CI verification](https://github.com/maneesh-bijjula/distributed-job-platform/actions/workflows/ci.yaml) |
 
 Measurements were recorded on local Docker Desktop. Workloads, resource limits, individual trial results and raw evidence are included in the linked reports.
 
@@ -353,7 +353,7 @@ See the [observability guide](docs/observability.md) for metric definitions, cre
 
 ## Tests
 
-The Java suite contains **155 unit tests and 148 integration tests**. Thirty-three Python tests check load-harness arithmetic, isolation, replay safety, offline recovery guards, profiling privacy and fault-campaign accounting. CI also builds the images, runs all five packaged API regression checks, validates Prometheus rules and live dashboard data, exercises bounded load and real failures, and verifies fresh deployment, graceful shutdown, backup/restore and broker recovery. The [completion review](docs/completion-review.md) maps each planned capability to its evidence and deployment limits. See the [advanced capacity follow-up](docs/advanced-performance.md) for bulk admission, profiling, accepted/rejected experiments and explicit end-to-end versus drain measurements.
+The Java suite contains **157 unit tests and 148 integration tests**. Thirty-three Python tests check load-harness arithmetic, isolation, replay safety, offline recovery guards, profiling privacy and fault-campaign accounting. CI also builds the images, runs all five packaged API regression checks, validates Prometheus rules and live dashboard data, exercises bounded load and real failures, and verifies fresh deployment, graceful shutdown, backup/restore and broker recovery. The [completion review](docs/completion-review.md) maps each planned capability to its evidence and deployment limits. See the [advanced capacity follow-up](docs/advanced-performance.md) for bulk admission, profiling, accepted/rejected experiments and explicit end-to-end versus drain measurements.
 
 See the [execution verification matrix](docs/execution-verification.md) for the covered guarantees and limits.
 

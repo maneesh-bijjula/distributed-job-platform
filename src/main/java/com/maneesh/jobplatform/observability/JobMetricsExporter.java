@@ -87,7 +87,10 @@ public class JobMetricsExporter {
     private static double age(double at) { return at==0?Double.NaN:Math.max(0,Instant.now().toEpochMilli()/1000.0-at); }
 
     @Scheduled(scheduler="observabilityScheduler",fixedDelayString="${jobs.metrics.refresh-ms:5000}",initialDelay=1000)
-    public void refresh() {
+    public synchronized void refresh() {
+        // A scheduled pass can overlap an explicit refresh. Serialize the complete read and
+        // publication so an older result or failure cannot overwrite a newer snapshot/health.
+        // Broker probing remains independent on the other observability scheduler thread.
         try { snapshot=repository.load(); snapshotAt=Instant.now().toEpochMilli()/1000.0; snapshotUp=true; }
         catch(RuntimeException error) {
             snapshotUp=false; operations.failed(OperationMetrics.Operation.SNAPSHOT_REFRESH);

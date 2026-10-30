@@ -10,7 +10,7 @@ limits. Public hosting is a separate deployment decision.
 
 | Area | Release check |
 | --- | --- |
-| Application correctness | 303 passing Java tests: 155 unit, 148 integration; no failures, errors or skipped tests (263 at the recorded Phase 6 release) |
+| Application correctness | 305 passing Java tests: 157 unit, 148 integration; no failures, errors or skipped tests (263 at the recorded Phase 6 release) |
 | Harness and recovery safety | 33 Python tests for accounting, isolation, replay identity, offline guards, manifest/archive integrity, safe restore refusal and fault-campaign denominators (18 at the recorded Phase 6 release) |
 | Packaged workflows | Cancellation/retry/results/attempts/history; dead-letter collection/recovery; owner isolation/quotas/revocation; real HTTP boundary validation; keyed bulk admission with mixed item outcomes |
 | Operations visibility | Promtool config/rules, 17 live dashboard expressions, real dependency outage checks |

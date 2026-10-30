@@ -79,6 +79,8 @@ With no samples in the window, a mean can be absent/NaN. There are no histogram 
 
 Custom labels are bounded enums. Job IDs, attempt IDs, owner IDs, keys, inputs, and exception messages do not become metric labels. Job IDs and attempt IDs are available in structured lifecycle logs for correlation.
 
+Database snapshot refreshes serialize their read and publication, so a scheduled pass and an explicit refresh cannot publish older totals or health after a newer pass. Broker probing runs independently.
+
 **Scrape one API for global totals.** Multiple API instances export the same durable counters and state gauges. Summing their exports would double count work; the provided target is only `api:8080`. Instance-local JVM/HTTP/operation metrics describe that API process. The worker is not an HTTP scrape target; its lifecycle outcomes enter the shared rollups. Multi-instance monitoring topology and load/retention costs need deployment-specific review.
 
 ## Probes and outages
@@ -120,6 +122,6 @@ The following check **temporarily stops only this Compose project's RabbitMQ, re
 python3 scripts/observability-outage-smoke.py --report reports/observability-outages.json
 ```
 
-CI runs the full 303-test Java suite and both monitoring checks against its packaged application, plus the [load/resilience harness](performance.md). Integration coverage includes exact lifecycle/timing semantics, transaction and metric-flush rollback, suspended transactions, mixed-type concurrent batches, restart persistence, bounded tags, sanitized correlated logs, metric snapshot failure, and scrape-key scope/revocation. These operational checks establish the tested behavior, not production availability or a throughput benchmark.
+CI runs the full 305-test Java suite and both monitoring checks against its packaged application, plus the [load/resilience harness](performance.md). Integration coverage includes exact lifecycle/timing semantics, transaction and metric-flush rollback, suspended transactions, mixed-type concurrent batches, restart persistence, bounded tags, sanitized correlated logs, metric snapshot failure, and scrape-key scope/revocation. These operational checks establish the tested behavior, not production availability or a throughput benchmark.
 
 Monitoring scripts create the ignored `reports/` directory on the host for their JSON reports. Java test XML remains under `target/`, which the test container can own on Linux. CI uploads both locations without requiring the host scripts to write into the container-owned directory.
