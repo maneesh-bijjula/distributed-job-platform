@@ -2,7 +2,7 @@
 
 An asynchronous job service built with **Java 21, Spring Boot, PostgreSQL, and RabbitMQ**. Submit a job over HTTP, process it in a separate worker, and retrieve its status and result.
 
-[API reference](docs/api.md) · [Architecture and demo](docs/project-walkthrough.md) · [Deployment](docs/deployment.md) · [Completion checklist](docs/completion-review.md)
+[API reference](docs/api.md) · [Architecture and demo](docs/project-walkthrough.md) · [Deployment](docs/deployment.md) · [Release verification](docs/release-review.md)
 
 ## Benchmark highlights
 
@@ -353,7 +353,7 @@ See the [observability guide](docs/observability.md) for metric definitions, cre
 
 ## Tests
 
-The Java suite contains **157 unit tests and 148 integration tests**. Thirty-three Python tests check load-harness arithmetic, isolation, replay safety, offline recovery guards, profiling privacy and fault-campaign accounting. CI also builds the images, runs all five packaged API regression checks, validates Prometheus rules and live dashboard data, exercises bounded load and real failures, and verifies fresh deployment, graceful shutdown, backup/restore and broker recovery. The [completion review](docs/completion-review.md) maps each planned capability to its evidence and deployment limits. See the [advanced capacity follow-up](docs/advanced-performance.md) for bulk admission, profiling, accepted/rejected experiments and explicit end-to-end versus drain measurements.
+The Java suite contains **157 unit tests and 148 integration tests**. Thirty-three Python tests check load-harness arithmetic, isolation, replay safety, offline recovery guards, profiling privacy and fault-campaign accounting. CI also builds the images, runs all five packaged API regression checks, validates Prometheus rules and live dashboard data, exercises bounded load and real failures, and verifies fresh deployment, graceful shutdown, backup/restore and broker recovery. The [release verification](docs/release-review.md) links the packaged checks, recorded results and deployment limits. See the [advanced capacity follow-up](docs/advanced-performance.md) for bulk admission, profiling, accepted/rejected experiments and explicit end-to-end versus drain measurements.
 
 See the [execution verification matrix](docs/execution-verification.md) for the covered guarantees and limits.
 
@@ -397,7 +397,7 @@ For integration tests outside Docker, set `SPRING_DATASOURCE_URL`, `SPRING_DATAS
 
 The [single-host deployment guide](docs/deployment.md) uses a separate Compose profile, private mounted credentials, a loopback-only API, non-root/read-only JVM containers and explicit shutdown budgets. The [recovery runbook](docs/recovery.md) covers verified database backups, empty-target restores, safe upgrade ordering, lost broker delivery repair, dead letters and retention limits. It retains one database and one broker node; high availability and public hosting are outside this profile.
 
-The [architecture and demo walkthrough](docs/project-walkthrough.md) explains delivery guarantees and provides measured project wording. The [release review](docs/release-review.md) links validation evidence and remaining operating limits.
+The [architecture and demo walkthrough](docs/project-walkthrough.md) explains delivery guarantees and provides measured project wording.
 
 ### Load, resilience, and tuning
 

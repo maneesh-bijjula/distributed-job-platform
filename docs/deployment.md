@@ -1,6 +1,6 @@
 # Single-host deployment
 
-The [completion review](completion-review.md) records the final feature checklist and deployment trust boundaries. JSON bodies are capped at 128 KiB by the application as well as the example proxy; see the [API reference](api.md).
+See [release verification](release-review.md) for the packaged checks and operating boundaries. JSON bodies are capped at 128 KiB by the application as well as the example proxy; see the [API reference](api.md).
 
 For the [V8 metrics upgrade](advanced-performance.md#reproduce-and-operate), stop every older API/worker and back up first. V8 preserves counts/timings while changing their write keys; a pre-V8 application image cannot be rolled back onto that schema. Use a compatible image for rollout recovery or a verified pre-upgrade backup into an empty replacement database.
 

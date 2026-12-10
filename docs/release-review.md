@@ -1,10 +1,7 @@
-# Scoped release review
+# Release verification
 
-The six implementation phases cover execution tracking/recovery, retries and
-dead-letter operations, ownership/access control, observability, measured load and
-resilience, and deployment/recovery preparation. The deliverable is a working
-single-host job platform with repeatable verification and documented operating
-limits. Public hosting is a separate deployment decision.
+The single-host release is verified with Java and Python tests, packaged
+API checks, monitoring checks, and an isolated deployment and recovery drill.
 
 ## Acceptance and evidence
 
@@ -32,7 +29,7 @@ that artifact and from the repository.
 
 The [follow-up evidence](evidence/advanced/README.md) includes the selected-runtime test summary, 103000-job capacity audit, fresh 100-fault campaign, original-volume V8 preservation check and five packaged API workflows.
 
-The [Phase 6 evidence](evidence/phase6/README.md) records the tested revision, image
+The [packaged deployment and recovery evidence](evidence/phase6/README.md) records the tested revision, image
 identity, source SHA-256 values, scenario outcomes and restore counts. It describes
 local timings only; a small local restore is not a production recovery-time target.
 
@@ -54,8 +51,3 @@ local timings only; a small local restore is not a production recovery-time targ
   cloud host, managed database, external alert receiver or public endpoint is provisioned.
 - Measurements do not establish 500+ jobs/sec end-to-end, 3.4× worker scaling,
   statistically independent fault environments, a security audit or an availability SLA.
-
-Future changes can extend this scope based on observed needs: profile shared
-persistence costs, tune another workload, implement reviewed retention, or deploy
-to a chosen host. These are separate increments; the recorded results remain the
-source for performance claims.

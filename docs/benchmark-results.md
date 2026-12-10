@@ -4,7 +4,7 @@ This page preserves the Phase 5 measurements. A separate [October 21 follow-up](
 
 Recorded October 19, 2026. **All 42400 measured jobs across twelve load runs succeeded with correct results, complete lifecycle accounting, and exactly one successful attempt per job.** The repeated 300-job pipeline workload improved from a median **34.50 to 97.81 completed jobs/second (2.84x)** with the evaluated profile. Extra workers did not improve this short-text workload under the tested limits.
 
-The [machine-readable index](evidence/phase5/index.json), per-run request/job/attempt/event ledgers, resource samples, environment records, and [SHA-256 manifest](evidence/phase5/sha256.json) are committed beside this document. Results were checked against independent oracles before payload content was removed. Source hashes were verified against each recorded Git revision. All twelve runs used the same application image; the later revision added the test-only database CPU parameter.
+The [machine-readable index](https://github.com/maneesh-bijjula/distributed-job-platform/blob/9ef7c66c32e2ac01cdee550b1324ec37ed0848b6/docs/evidence/phase5/index.json), per-run request/job/attempt/event ledgers, resource samples, environment records, and [SHA-256 manifest](https://github.com/maneesh-bijjula/distributed-job-platform/blob/9ef7c66c32e2ac01cdee550b1324ec37ed0848b6/docs/evidence/phase5/sha256.json) are preserved in the [historical evidence bundle](https://github.com/maneesh-bijjula/distributed-job-platform/tree/9ef7c66c32e2ac01cdee550b1324ec37ed0848b6/docs/evidence/phase5). Results were checked against independent oracles before payload content was removed. Source hashes were verified against each recorded Git revision. All twelve runs used the same application image; the later revision added the test-only database CPU parameter.
 
 ## Environment and method
 
@@ -23,14 +23,14 @@ Each run submitted 300 unique jobs plus 60 replays; one in five jobs was schedul
 
 | Run | Workers | Completed jobs/s | Queue p95 ms | Attempt p95 ms |
 | --- | ---: | ---: | ---: | ---: |
-| [Baseline 1](evidence/phase5/baseline-1/report.json) | 1 | 36.98 | 5801.72 | 61.27 |
-| [Baseline 2](evidence/phase5/baseline-2/report.json) | 1 | 34.44 | 5284.16 | 60.10 |
-| [Baseline 3](evidence/phase5/baseline-3/report.json) | 1 | 34.50 | 6254.09 | 59.10 |
-| [Tuned 1](evidence/phase5/tuned-1/report.json) | 1 | 97.00 | 809.90 | 42.40 |
-| [Tuned 2](evidence/phase5/tuned-2/report.json) | 1 | 97.81 | 630.73 | 54.56 |
-| [Tuned 3](evidence/phase5/tuned-3/report.json) | 1 | 99.45 | 698.90 | 56.25 |
-| [Relay settings only](evidence/phase5/relay-only/report.json) | 1 | 116.47 | 489.07 | 56.38 |
-| [Tuned, four workers](evidence/phase5/pipeline-4-workers/report.json) | 4 | 62.06 | 650.13 | 79.61 |
+| [Baseline 1](https://github.com/maneesh-bijjula/distributed-job-platform/blob/9ef7c66c32e2ac01cdee550b1324ec37ed0848b6/docs/evidence/phase5/baseline-1/report.json) | 1 | 36.98 | 5801.72 | 61.27 |
+| [Baseline 2](https://github.com/maneesh-bijjula/distributed-job-platform/blob/9ef7c66c32e2ac01cdee550b1324ec37ed0848b6/docs/evidence/phase5/baseline-2/report.json) | 1 | 34.44 | 5284.16 | 60.10 |
+| [Baseline 3](https://github.com/maneesh-bijjula/distributed-job-platform/blob/9ef7c66c32e2ac01cdee550b1324ec37ed0848b6/docs/evidence/phase5/baseline-3/report.json) | 1 | 34.50 | 6254.09 | 59.10 |
+| [Tuned 1](https://github.com/maneesh-bijjula/distributed-job-platform/blob/9ef7c66c32e2ac01cdee550b1324ec37ed0848b6/docs/evidence/phase5/tuned-1/report.json) | 1 | 97.00 | 809.90 | 42.40 |
+| [Tuned 2](https://github.com/maneesh-bijjula/distributed-job-platform/blob/9ef7c66c32e2ac01cdee550b1324ec37ed0848b6/docs/evidence/phase5/tuned-2/report.json) | 1 | 97.81 | 630.73 | 54.56 |
+| [Tuned 3](https://github.com/maneesh-bijjula/distributed-job-platform/blob/9ef7c66c32e2ac01cdee550b1324ec37ed0848b6/docs/evidence/phase5/tuned-3/report.json) | 1 | 99.45 | 698.90 | 56.25 |
+| [Relay settings only](https://github.com/maneesh-bijjula/distributed-job-platform/blob/9ef7c66c32e2ac01cdee550b1324ec37ed0848b6/docs/evidence/phase5/relay-only/report.json) | 1 | 116.47 | 489.07 | 56.38 |
+| [Tuned, four workers](https://github.com/maneesh-bijjula/distributed-job-platform/blob/9ef7c66c32e2ac01cdee550b1324ec37ed0848b6/docs/evidence/phase5/pipeline-4-workers/report.json) | 4 | 62.06 | 650.13 | 79.61 |
 
 Baseline: relay batch 20 / poll 1000 ms, pool 10, prefetch 10. Tuned: batch 50 / poll 250 ms, pool 6, prefetch 1. The relay-only run retained pool 10 and prefetch 10.
 
@@ -44,10 +44,10 @@ Warmed workers were paused while 10000 unique jobs plus 2000 replays were admitt
 
 | Run | DB CPU budget | Workers | Drain jobs/s | Attempt p95 ms |
 | --- | ---: | ---: | ---: | ---: |
-| [One worker](evidence/phase5/backlog-1-worker/report.json) | 1 | 1 | 443.05 | 3.89 |
-| [Four workers](evidence/phase5/backlog-4-workers/report.json) | 1 | 4 | 338.78 | 62.47 |
-| [One worker, CPU follow-up](evidence/phase5/db2-backlog-1-workers/report.json) | 2 | 1 | 445.49 | 3.65 |
-| [Four workers, CPU follow-up](evidence/phase5/db2-backlog-4-workers/report.json) | 2 | 4 | 321.13 | 42.27 |
+| [One worker](https://github.com/maneesh-bijjula/distributed-job-platform/blob/9ef7c66c32e2ac01cdee550b1324ec37ed0848b6/docs/evidence/phase5/backlog-1-worker/report.json) | 1 | 1 | 443.05 | 3.89 |
+| [Four workers](https://github.com/maneesh-bijjula/distributed-job-platform/blob/9ef7c66c32e2ac01cdee550b1324ec37ed0848b6/docs/evidence/phase5/backlog-4-workers/report.json) | 1 | 4 | 338.78 | 62.47 |
+| [One worker, CPU follow-up](https://github.com/maneesh-bijjula/distributed-job-platform/blob/9ef7c66c32e2ac01cdee550b1324ec37ed0848b6/docs/evidence/phase5/db2-backlog-1-workers/report.json) | 2 | 1 | 445.49 | 3.65 |
+| [Four workers, CPU follow-up](https://github.com/maneesh-bijjula/distributed-job-platform/blob/9ef7c66c32e2ac01cdee550b1324ec37ed0848b6/docs/evidence/phase5/db2-backlog-4-workers/report.json) | 2 | 4 | 321.13 | 42.27 |
 
 One-to-four-worker rate ratios were approximately **0.76x with one DB CPU** and **0.72x with two**. All four worker processes handled jobs. Additional workers consumed resources without improving these recorded rates.
 
@@ -57,7 +57,7 @@ For this measured short-text workload, use **one worker with two consumers**, bo
 
 ## Resilience and project claims
 
-The [recorded resilience report](evidence/phase5/resilience/report.json) accounts for **194/194 jobs** through concurrent APIs/workers, extra deliveries, broker/database interruption, application restart, actual worker termination, and stale-process resumption. The [actual rejected completion log](evidence/phase5/resilience/stale-completion-rejected.json) correlates the old attempt after its replacement succeeded. Priority/prefetch and shared admission checks also pass. Each listed scenario executes once per suite run; these are not 100 independent failure trials or an arbitrary-side-effect guarantee.
+The [recorded resilience report](https://github.com/maneesh-bijjula/distributed-job-platform/blob/9ef7c66c32e2ac01cdee550b1324ec37ed0848b6/docs/evidence/phase5/resilience/report.json) accounts for **194/194 jobs** through concurrent APIs/workers, extra deliveries, broker/database interruption, application restart, actual worker termination, and stale-process resumption. The [actual rejected completion log](https://github.com/maneesh-bijjula/distributed-job-platform/blob/9ef7c66c32e2ac01cdee550b1324ec37ed0848b6/docs/evidence/phase5/resilience/stale-completion-rejected.json) correlates the old attempt after its replacement succeeded. Priority/prefetch and shared admission checks also pass. Each listed scenario executes once per suite run; these are not 100 independent failure trials or an arbitrary-side-effect guarantee.
 
 These measurements do **not** establish 500+ end-to-end jobs/sec or 3.4x one-to-four-worker scaling. The best recorded backlog drain was 445.49 jobs/sec under its stated limits. Backlog drain and end-to-end rates are different measurements. Sustained production capacity, arbitrary handlers, larger deployments, and continuous-traffic fairness remain outside these observations.
 
