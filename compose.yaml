@@ -159,6 +159,8 @@ services:
       GF_USERS_ALLOW_SIGN_UP: "false"
       GF_ANALYTICS_REPORTING_ENABLED: "false"
       GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      # Install the pinned data source before Grafana accepts queries.
+      GF_PLUGINS_PREINSTALL_SYNC: prometheus@13.3.2
     ports: ["127.0.0.1:${GRAFANA_PORT:-3001}:3000"]
     volumes:
       - grafana-data:/var/lib/grafana
