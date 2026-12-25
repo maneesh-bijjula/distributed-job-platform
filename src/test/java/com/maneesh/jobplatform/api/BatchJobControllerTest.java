@@ -2,6 +2,7 @@ package com.maneesh.jobplatform.api;
 
 import com.maneesh.jobplatform.auth.ApiKeyService;
 import com.maneesh.jobplatform.config.SecurityConfiguration;
+import com.maneesh.jobplatform.config.RequestJsonConfiguration;
 import com.maneesh.jobplatform.jobs.JobService;
 import com.maneesh.jobplatform.jobs.Job;
 import com.maneesh.jobplatform.jobs.JobType;
@@ -29,7 +30,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(BatchJobController.class)
-@Import(SecurityConfiguration.class)
+@Import({SecurityConfiguration.class, RequestJsonConfiguration.class})
 @WithMockUser(username="00000000-0000-0000-0000-000000000001",roles="USER")
 class BatchJobControllerTest {
     @Autowired MockMvc mvc;
@@ -37,7 +38,11 @@ class BatchJobControllerTest {
     @MockitoBean ApiKeyService keys;
 
     @ParameterizedTest
-    @ValueSource(strings={"{}","{\"items\":[]}","{\"items\":[null]}","{\"items\":[{}]}",
+    @ValueSource(strings={
+            "{\"items\":[{\"idempotencyKey\":42,\"job\":{\"type\":\"UPPERCASE\",\"text\":\"abc\"}}]}",
+            "{\"items\":[{\"idempotencyKey\":\"a\",\"job\":{\"type\":\"UPPERCASE\",\"text\":\"abc\"}},"
+                    + "{\"idempotencyKey\":\"b\",\"job\":{\"type\":\"UPPERCASE\",\"text\":true}}]}",
+            "{}","{\"items\":[]}","{\"items\":[null]}","{\"items\":[{}]}",
             "{\"items\":[{\"idempotencyKey\":\"bad key!\",\"job\":{\"type\":\"SHA256\",\"text\":\"ok\"}}]}",
             "{\"items\":[{\"idempotencyKey\":\"valid\",\"job\":{\"type\":\"SHA256\",\"text\":\"\\ud800\"}}]}",
             "{\"items\":[{\"idempotencyKey\":\"valid\",\"job\":{\"type\":\"SHA256\",\"text\":\"ok\",\"ownerId\":\"forged\"}}]}"})

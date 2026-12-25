@@ -10,3 +10,12 @@ __pycache__
 .observability
 .loadtest.env
 .deployment
+
+# Build only the application and the optional load fixture.
+docs/
+.github/
+monitoring/
+deploy/
+scripts/
+src/test/
+**/.DS_Store

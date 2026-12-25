@@ -57,7 +57,10 @@ def main():
             assert status == 413 and problem["status"] == 413 and content_type.startswith("application/problem+json"), \
                 "Oversized body was not rejected as a problem response"
         assert request("/api/v1/jobs", oversized, None)[0] == 401, "Authentication must precede body buffering"
-        for body in (b'{"type":"SHA256","text":"one","text":"two"}',
+        for body in (encoded({"type": "UPPERCASE", "text": 123}),
+                     encoded({"type": "UPPERCASE", "text": True}),
+                     encoded({"type": "UPPERCASE", "text": "ok", "priority": "2"}),
+                     b'{"type":"SHA256","text":"one","text":"two"}',
                      b'{"type":"SHA256","text":"one"} {}',
                      b'{"type":"SHA256","text":"\\ud800"}',
                      b'{"type":"SHA256","text":"\\udc00"}'):

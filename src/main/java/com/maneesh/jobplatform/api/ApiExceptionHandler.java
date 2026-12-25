@@ -4,6 +4,7 @@ import java.net.URI;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
+import org.springframework.transaction.TransactionException;
 import org.springframework.amqp.AmqpException;
 import com.maneesh.jobplatform.auth.AdmissionService;
 import org.springframework.http.ResponseEntity;
@@ -17,8 +18,8 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     private static final Logger log = LoggerFactory.getLogger(ApiExceptionHandler.class);
 
-    @ExceptionHandler(DataAccessException.class)
-    public ProblemDetail unavailable(DataAccessException exception) {
+    @ExceptionHandler({DataAccessException.class, TransactionException.class})
+    public ProblemDetail unavailable(RuntimeException exception) {
         log.atError().addKeyValue("event","api_storage_failed").addKeyValue("error_kind","STORAGE_UNAVAILABLE").log("Database operation failed");
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE,
                 "Job storage is temporarily unavailable");

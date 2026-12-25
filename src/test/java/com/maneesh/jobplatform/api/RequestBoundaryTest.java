@@ -2,6 +2,7 @@ package com.maneesh.jobplatform.api;
 
 import com.maneesh.jobplatform.auth.ApiKeyService;
 import com.maneesh.jobplatform.config.SecurityConfiguration;
+import com.maneesh.jobplatform.config.RequestJsonConfiguration;
 import com.maneesh.jobplatform.jobs.JobService;
 import com.maneesh.jobplatform.jobs.Job;
 import com.maneesh.jobplatform.jobs.JobType;
@@ -25,7 +26,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest({JobController.class, AccessController.class})
-@Import(SecurityConfiguration.class)
+@Import({SecurityConfiguration.class, RequestJsonConfiguration.class})
 @WithMockUser(username="00000000-0000-0000-0000-000000000001", roles="OPERATOR")
 class RequestBoundaryTest {
     @Autowired MockMvc mvc;
@@ -59,6 +60,14 @@ class RequestBoundaryTest {
     void invalidUnicodeNamesCannotReachStorage(String name) throws Exception {
         mvc.perform(post("/api/v1/admin/owners").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\""+name+"\"}"))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(jobs, keys);
+    }
+
+    @Test
+    void numericOwnerNameCannotReachStorage() throws Exception {
+        mvc.perform(post("/api/v1/admin/owners").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":123}"))
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(jobs, keys);
     }

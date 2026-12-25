@@ -4,6 +4,7 @@ import com.maneesh.jobplatform.jobs.*;
 import com.maneesh.jobplatform.auth.ApiKeyService;
 import com.maneesh.jobplatform.auth.ApiPrincipal;
 import com.maneesh.jobplatform.config.SecurityConfiguration;
+import com.maneesh.jobplatform.config.RequestJsonConfiguration;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.test.context.support.WithMockUser;
 import java.time.Instant;
@@ -22,7 +23,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(JobController.class)
-@Import(SecurityConfiguration.class)
+@Import({SecurityConfiguration.class, RequestJsonConfiguration.class})
 @WithMockUser(username="00000000-0000-0000-0000-000000000001",roles="OPERATOR")
 class JobControllerTest {
     @Autowired MockMvc mvc;
@@ -31,6 +32,12 @@ class JobControllerTest {
 
     @ParameterizedTest
     @ValueSource(strings = {
+            "{\"type\":\"SHA256\",\"text\":false}",
+            "{\"type\":\"SHA256\",\"text\":123}",
+            "{\"type\":\"SHA256\",\"text\":1.25}",
+            "{\"type\":\"SHA256\",\"text\":\"abc\",\"priority\":\"2\"}",
+            "{\"type\":\"SHA256\",\"text\":\"abc\",\"timeoutSeconds\":\"5\"}",
+            "{\"type\":\"SHA256\",\"text\":\"abc\",\"timeoutSeconds\":\"\"}",
             "{}", "{\"type\":\"NOPE\",\"text\":\"hello\"}",
             "{\"type\":\"SHA256\",\"text\":\"  \"}",
             "{\"type\":\"SHA256\",\"text\":null}",
@@ -46,6 +53,17 @@ class JobControllerTest {
         mvc.perform(post("/api/v1/jobs").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(service);
+    }
+
+    @Test
+    void unavailableTransactionReturnsSafeRetryableResponse() throws Exception {
+        when(service.submitFor(any(), any(), anyString(), any(), anyInt(), any(), any(), any()))
+                .thenThrow(new org.springframework.transaction.CannotCreateTransactionException("private database detail"));
+        mvc.perform(post("/api/v1/jobs").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"type\":\"UPPERCASE\",\"text\":\"hello\"}"))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.status").value(503))
+                .andExpect(jsonPath("$.detail").value("Job storage is temporarily unavailable"));
     }
 
     @Test

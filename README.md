@@ -2,7 +2,7 @@
 
 An asynchronous job service built with **Java 21, Spring Boot, PostgreSQL, and RabbitMQ**. Submit a job over HTTP, process it in a separate worker, and retrieve its status and result.
 
-[API reference](docs/api.md) · [Architecture and demo](docs/project-walkthrough.md) · [Deployment](docs/deployment.md) · [Release verification](docs/release-review.md)
+[Run locally](#run-locally) · [API reference](docs/api.md) · [Architecture and demo](docs/project-walkthrough.md) · [Deployment](docs/deployment.md) · [Release verification](docs/release-review.md)
 
 ## Benchmark highlights
 
@@ -15,49 +15,28 @@ An asynchronous job service built with **Java 21, Spring Boot, PostgreSQL, and R
 
 Measurements were recorded on local Docker Desktop. Workloads, resource limits, individual trial results and raw evidence are included in the linked reports.
 
-## Features
+## How it works
 
-- REST endpoints for job submission, retrieval, and paginated status filtering.
-- Bounded bulk submission with per-item transactions, idempotency, quota/error outcomes and operational counters.
-- Persistent scheduling with `scheduledAt` and job priorities from 0 to 9.
-- Queued and cooperative running-job cancellation, plus linked idempotent manual retries.
-- Visible running state, durable execution attempts, renewable worker leases, and crash recovery.
-- Fixed execution deadlines and generation-fenced message delivery and result writes.
-- Per-job attempt limits, durable exponential backoff, and classified automatic retries.
-- Persistent dead-letter inspection with bounded broker collection and audited, idempotent recovery/discard.
-- Hashed bearer API keys, owner isolation, operator permissions, revocation, and transactional submission quotas.
-- Paginated, persisted job history with atomic status and audit updates.
-- Text handlers for word counting, SHA-256 hashing, and uppercase conversion.
-- PostgreSQL persistence with versioned Flyway migrations.
-- Transactional outbox and confirmed RabbitMQ publishing.
-- Pipelined bounded publisher confirmations on scoped channels, with generation-qualified outbox removal.
-- Idempotent request submission and duplicate delivery handling.
-- Bounded infrastructure retries and a dead-letter queue.
-- Independent API and worker containers, with configurable worker concurrency.
-- Durable job counters and attempt timings, bounded backlog metrics, and correlated JSON logs.
-- Internally striped durable rollups with unchanged exported totals, plus isolated SQL/wait profiling.
-- Optional local Prometheus/Grafana profile with a provisioned dashboard and tested alert rules.
-- Reproducible isolated load tests, raw timing/accounting evidence, and real worker/dependency failure checks.
-- Validated dispatch, prefetch, concurrency, and connection-pool controls with an optional measured tuning profile.
-- Liveness/readiness probes, automated tests, and GitHub Actions CI.
-- Separate single-host deployment with mounted secrets, bounded graceful shutdown, verified PostgreSQL backup/restore, and recovery runbooks.
-- Bounded JSON request bodies, strict duplicate/trailing-content rejection, and validated Unicode input with real HTTP streaming checks.
+1. **Submit a job.** The API validates the JSON types, checks the owner's quota and commits the job and its outbox entry together in PostgreSQL. Replaying a matching idempotency key returns the same job.
+2. **Dispatch and run.** The dispatcher respects priorities and schedules, then waits for RabbitMQ to confirm delivery to the queue. Workers claim a lease and run word count, uppercase conversion or SHA-256 outside the database transaction.
+3. **Handle failure.** Expired leases allow another worker to take over. A stale worker cannot commit a result. Retry delays live in PostgreSQL, and operators can inspect and recover dead letters.
+4. **Inspect the outcome.** The API exposes each job's result, attempts and event history. The [monitoring guide](docs/observability.md) covers Prometheus metrics, Grafana dashboards and alert rules.
 
 ## Run locally
 
-Install Docker with the Compose plugin, then run:
+With Docker Compose and Python 3 installed, run these commands from the repository root.
 
 ```sh
 python3 scripts/init-auth.py
-docker compose up --build -d
-curl http://localhost:8080/actuator/health
+docker compose up --build -d --wait api worker
+python3 scripts/smoke.py
 ```
 
-The first build downloads the Java dependencies. PostgreSQL and RabbitMQ must pass their health checks before the application starts.
+The smoke test schedules a job, cancels it, retries it, and checks the result and event history. It leaves two diagnostic jobs available for inspection. The first build downloads the Java dependencies. PostgreSQL and RabbitMQ must pass their health checks before the application starts.
 
 Initialization generates a random bootstrap operator key in ignored `.env` with file permissions `0600`; it does not print the key or replace an existing valid key. There is no shared default API credential. For the curl examples, set `JOB_API_KEY` privately in your shell to that bootstrap value or a newly issued key. Verification scripts load it from `JOB_API_KEY`, `JOB_BOOTSTRAP_API_KEY`, or the local `.env` without executing the file.
 
-Submit a job:
+To submit your own job, run the following command.
 
 ```sh
 curl -i -X POST http://localhost:8080/api/v1/jobs \
@@ -67,13 +46,13 @@ curl -i -X POST http://localhost:8080/api/v1/jobs \
   -d '{"type":"WORD_COUNT","text":"hello distributed job platform"}'
 ```
 
-The response is `202 Accepted` with a job ID and a `Location` header. Read the result using that ID:
+The response is `202 Accepted` with a job ID and a `Location` header. Use the returned ID in place of `JOB_ID` to read the result.
 
 ```sh
 curl -H "Authorization: Bearer $JOB_API_KEY" http://localhost:8080/api/v1/jobs/JOB_ID
 ```
 
-Once processed, the response includes:
+After the worker finishes, the response includes these fields.
 
 ```json
 {
