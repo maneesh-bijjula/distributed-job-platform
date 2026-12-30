@@ -1,0 +1,6 @@
+**
+!pom.xml
+!src/main/**
+!deploy/demo/start.sh
+!deploy/demo/gateway.py
+!deploy/demo/static/**

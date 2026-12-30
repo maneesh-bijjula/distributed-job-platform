@@ -1,0 +1,37 @@
+name: Job console
+on:
+  push:
+    paths:
+      - 'deploy/demo/**'
+      - 'src/main/**'
+      - 'pom.xml'
+      - '.github/workflows/demo.yaml'
+  pull_request:
+    paths:
+      - 'deploy/demo/**'
+      - 'src/main/**'
+      - 'pom.xml'
+      - '.github/workflows/demo.yaml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build and start the isolated demo
+        run: |
+          node --check deploy/demo/static/app.js
+          docker build -f deploy/demo/Dockerfile -t job-demo .
+          docker run -d --name job-demo --memory 512m -p 127.0.0.1:10000:10000 job-demo
+          curl --silent --fail --retry 50 --retry-all-errors --retry-delay 2 --max-time 8 http://127.0.0.1:10000/healthz
+      - name: Verify real jobs and owner isolation
+        run: python3 deploy/demo/check.py
+      - if: failure()
+        run: docker logs --tail 80 job-demo
+      - if: always()
+        run: docker stop job-demo

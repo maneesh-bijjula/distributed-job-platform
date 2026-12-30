@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Job console · Distributed Job Platform</title>
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <div class="brand">
+          <img src="/mark.svg" alt="" width="34" height="34" />
+          Job Platform
+        </div>
+        <a href="https://github.com/maneesh-bijjula/distributed-job-platform"
+          >View source <span aria-hidden="true">↗</span></a
+        >
+      </nav>
+    </header>
+    <main>
+      <div class="title">
+        <h1>Job console</h1>
+        <span id="health" class="badge" role="status">Connecting</span>
+      </div>
+      <p>
+        Submit work to RabbitMQ and follow a Spring Boot worker from queue to
+        result.
+      </p>
+      <div id="error" role="alert" hidden></div>
+      <div class="columns">
+        <form id="compose">
+          <h2>New job</h2>
+          <fieldset>
+            <legend>Operation</legend>
+            <div class="choices">
+              <label
+                ><input
+                  type="radio"
+                  name="operation"
+                  value="WORD_COUNT"
+                  checked
+                /><span>Word count</span></label
+              >
+              <label
+                ><input type="radio" name="operation" value="UPPERCASE" /><span
+                  >Uppercase</span
+                ></label
+              >
+              <label
+                ><input type="radio" name="operation" value="SHA256" /><span
+                  >SHA-256</span
+                ></label
+              >
+            </div>
+          </fieldset>
+          <div class="line">
+            <label for="payload">Input text</label
+            ><output id="length" for="payload"></output>
+          </div>
+          <textarea id="payload" rows="3" maxlength="1000" required>
+Every job starts in a queue. A worker picks it up and saves the result.</textarea>
+          <div class="settings">
+            <label
+              >Priority<select id="priority">
+                <option value="0">Low · 0</option>
+                <option value="5" selected>Normal · 5</option>
+                <option value="9">High · 9</option>
+              </select></label
+            >
+            <label
+              >Start time<select id="delay">
+                <option value="0">Immediately</option>
+                <option value="15">In 15 seconds</option>
+                <option value="60">In 1 minute</option>
+              </select></label
+            >
+          </div>
+          <button id="submit" class="primary" disabled>
+            Submit job <span aria-hidden="true">→</span>
+          </button>
+        </form>
+        <section id="execution" aria-label="Execution details">
+          <div class="line">
+            <h2>Execution</h2>
+            <span id="status" class="badge" role="status">Idle</span>
+          </div>
+          <div id="empty">
+            <svg
+              width="248"
+              height="76"
+              viewBox="0 0 248 76"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path stroke-dasharray="4 5" d="M49 38h150" />
+              <g fill="#262940" stroke="#4d5372">
+                <rect x="2" y="15" width="46" height="46" rx="12" />
+                <rect x="200" y="15" width="46" height="46" rx="12" />
+                <rect
+                  x="93"
+                  y="7"
+                  width="62"
+                  height="62"
+                  rx="16"
+                  fill="#39326e"
+                  stroke="#8175dd"
+                />
+              </g>
+              <g
+                stroke="#c6c9ee"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+              >
+                <path d="M15 31h20m-20 7h15m-15 7h11M213 39l7 7 13-15" />
+                <path
+                  stroke-width="2.5"
+                  d="m111 32 13-7 13 7-13 7zM111 38l13 7 13-7m-26 6 13 7 13-7"
+                />
+              </g>
+            </svg>
+            <h3>Ready for your first job</h3>
+            <p>
+              Submit the sample text to see the worker’s result and a timeline
+              of events.
+            </p>
+          </div>
+          <div id="details" hidden>
+            <div id="meta"></div>
+            <h3 id="resultLabel">Result</h3>
+            <pre id="result" aria-live="polite"></pre>
+            <div class="line">
+              <h3>Event history</h3>
+              <small>UTC</small>
+            </div>
+            <ol id="events"></ol>
+            <button id="action" type="button" hidden></button>
+          </div>
+        </section>
+      </div>
+      <section id="history">
+        <div class="line">
+          <h2>Recent jobs</h2>
+          <button id="refresh" type="button">↻ &nbsp;Refresh</button>
+        </div>
+        <p id="noJobs">Jobs from this browser will appear here.</p>
+        <div id="rows"></div>
+      </section>
+      <footer>
+        Temporary demo · Jobs reset on restart. Use sample data only.
+        <a
+          href="https://github.com/maneesh-bijjula/distributed-job-platform/blob/main/docs/advanced-performance.md"
+          >Local benchmarks ↗</a
+        >
+      </footer>
+    </main>
+  </body>
+</html>
