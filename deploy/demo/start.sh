@@ -15,7 +15,7 @@ export SERVER_TOMCAT_THREADS_MAX=8 SERVER_TOMCAT_THREADS_MIN_SPARE=1
 # Any child exiting ends the instance. tini forwards signals to the process group.
 python3 gateway.py &
 rabbitmq-server &
-cp -R /tmp/template "$run/db"
+cp -R /app/template "$run/db"
 postgres -D "$run/db" -k "$run" -h 127.0.0.1 -c shared_buffers=12MB -c max_connections=12 \
     -c work_mem=1MB -c jit=off -c max_wal_size=128MB -c min_wal_size=32MB &
 for i in {1..120}; do

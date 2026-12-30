@@ -14,9 +14,10 @@ ENV HOME=/var/lib/rabbitmq ERL_EPMD_ADDRESS=127.0.0.1 RABBITMQ_NODENAME=rabbit@l
     RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS="+S 1:1 +A 2 +SDio 1 +SDcpu 1 +sbwt none +sbwtdcpu none +sbwtdio none" \
     PATH="/usr/libexec/postgresql17:/usr/lib/jvm/java-21-openjdk/bin:${PATH}"
 WORKDIR /app
+RUN mkdir /app/template && chown rabbitmq:rabbitmq /app/template
 USER rabbitmq
 # Pre-initialize an empty cluster. Credentials and service data only exist at runtime.
-RUN initdb -D /tmp/template -E UTF8 --locale=C --auth-local=trust --auth-host=scram-sha-256
+RUN initdb -D /app/template -E UTF8 --locale=C --auth-local=trust --auth-host=scram-sha-256
 COPY --from=build /build/target/distributed-job-platform-0.1.0.jar app.jar
 COPY deploy/demo/start.sh deploy/demo/gateway.py ./
 COPY deploy/demo/static ./static

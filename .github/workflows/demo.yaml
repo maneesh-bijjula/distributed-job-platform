@@ -27,7 +27,7 @@ jobs:
         run: |
           node --check deploy/demo/static/app.js
           docker build -f deploy/demo/Dockerfile -t job-demo .
-          docker run -d --name job-demo --memory 512m -p 127.0.0.1:10000:10000 job-demo
+          docker run -d --tmpfs /tmp:mode=1777 --name job-demo --memory 512m -p 127.0.0.1:10000:10000 job-demo
           curl --silent --fail --retry 50 --retry-all-errors --retry-delay 2 --max-time 8 http://127.0.0.1:10000/healthz
       - name: Verify real jobs and owner isolation
         run: python3 deploy/demo/check.py
