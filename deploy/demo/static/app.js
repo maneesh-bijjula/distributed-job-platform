@@ -11,6 +11,7 @@ const title = (str) => str[0] + str.slice(1).toLowerCase().replaceAll("_", " ");
 const clock = (date) => new Date(date).toISOString().slice(11, 23);
 let selected,
   retryTimer,
+  nextSelection,
   busy = false,
   online = false,
   offset = 0;
@@ -24,7 +25,7 @@ function element(tag, text, style = "") {
 
 async function api(path, options = {}) {
   const response = await fetch(path, {
-    signal: AbortSignal.timeout(15000),
+    signal: AbortSignal.timeout(options.method === "POST" ? 40000 : 15000),
     ...options,
   });
   if (!response.ok)
@@ -101,7 +102,10 @@ function renderDetails({ job, events }) {
 }
 
 async function refresh(id, path, body, fromHistory = false) {
-  if (busy) return;
+  if (busy) {
+    if (fromHistory) nextSelection = id;
+    return;
+  }
   clearTimeout(retryTimer);
   busy = true;
   controls();
@@ -126,7 +130,6 @@ async function refresh(id, path, body, fromHistory = false) {
     }
     const { items } = await api("/jobs");
     selected = items.some((job) => job.id === id) ? id : items[0]?.id;
-    renderHistory(items);
     if (selected) {
       renderDetails(await api("/jobs/" + selected));
       if (innerWidth <= 800 && (path || fromHistory)) {
@@ -138,6 +141,7 @@ async function refresh(id, path, body, fromHistory = false) {
       byId("status").className = "badge";
       byId("status").textContent = "Idle";
     }
+    renderHistory(items);
     if (items.some(active))
       retryTimer = setTimeout(() => refresh(selected), 1500);
   } catch (err) {
@@ -158,6 +162,11 @@ async function refresh(id, path, body, fromHistory = false) {
   } finally {
     busy = false;
     controls();
+    if (nextSelection) {
+      const next = nextSelection;
+      nextSelection = undefined;
+      refresh(next, null, null, true);
+    }
   }
 }
 

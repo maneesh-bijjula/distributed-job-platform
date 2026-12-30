@@ -2,7 +2,7 @@
 
 An asynchronous job service built with **Java 21, Spring Boot, PostgreSQL, and RabbitMQ**. Submit a job over HTTP, process it in a separate worker, and retrieve its status and result.
 
-[Run locally](#run-locally) · [API reference](docs/api.md) · [Architecture and demo](docs/project-walkthrough.md) · [Deployment](docs/deployment.md) · [Release verification](docs/release-review.md)
+**[Open the live job console](https://distributed-job-platform-hjkr.onrender.com)** · [Run locally](#run-locally) · [API reference](docs/api.md) · [Architecture and demo](docs/project-walkthrough.md) · [Deployment](docs/deployment.md) · [Release verification](docs/release-review.md)
 
 ## Benchmark highlights
 
@@ -14,6 +14,14 @@ An asynchronous job service built with **Java 21, Spring Boot, PostgreSQL, and R
 | **338 automated tests passed** | 305 Java tests and 33 Python tests, plus five packaged API workflows | [CI verification](https://github.com/maneesh-bijjula/distributed-job-platform/actions/workflows/ci.yaml) |
 
 Measurements were recorded on local Docker Desktop. Workloads, resource limits, individual trial results and raw evidence are included in the linked reports.
+
+## Try the live demo
+
+[Open the console](https://distributed-job-platform-hjkr.onrender.com) and select **Submit job** to count the words in the sample. The result appears alongside the worker’s event history. To try recovery, set **Start time** to **In 1 minute**, submit a job, select **Cancel job**, then **Retry job**. The retry runs immediately under a new ID.
+
+[![Job console showing a completed word count and the submitted, started and succeeded events](docs/screenshots/console.png)](https://distributed-job-platform-hjkr.onrender.com)
+
+The [demo](deploy/demo/README.md) runs one worker with the API in a single JVM, backed by RabbitMQ and PostgreSQL. It can take a moment to wake after idle time. Jobs reset on restart, so use sample data only. [View the mobile layout](docs/screenshots/mobile.png).
 
 ## How it works
 

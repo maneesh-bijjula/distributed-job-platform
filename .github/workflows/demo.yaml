@@ -31,6 +31,10 @@ jobs:
           curl --silent --fail --retry 50 --retry-all-errors --retry-delay 2 --max-time 8 http://127.0.0.1:10000/healthz
       - name: Verify real jobs and owner isolation
         run: python3 deploy/demo/check.py
+      - name: Check the console in desktop and mobile Chrome layouts
+        run: |
+          npm install --prefix "$RUNNER_TEMP/console" --ignore-scripts --no-audit --no-fund @playwright/test@1.64.1
+          NODE_PATH="$RUNNER_TEMP/console/node_modules" node deploy/demo/browser.cjs
       - if: failure()
         run: docker logs --tail 80 job-demo
       - if: always()

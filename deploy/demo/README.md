@@ -15,7 +15,7 @@ Open [the console](http://localhost:10000) and wait for **System online**. In an
 
 ## Public hosting
 
-Use a Docker web service with the repository root as context, `deploy/demo/Dockerfile` as the Dockerfile and `/healthz` as the health check. The gateway listens on `PORT` (default 10000). Its health check requires Spring Boot's aggregate health, including PostgreSQL and RabbitMQ. On Render, `RENDER_EXTERNAL_URL` enables secure cookies. Jobs and session credentials reset on every service start.
+Use a Docker web service with the repository root as context, `deploy/demo/Dockerfile` as the Dockerfile and `/healthz` as the health check. The gateway listens on `PORT` (default 10000). On startup the gateway provisions an isolated user, submits a word count and verifies the worker’s result before accepting public jobs. Subsequent health checks require Spring Boot’s aggregate health, including PostgreSQL and RabbitMQ. On Render, `RENDER_EXTERNAL_URL` enables secure cookies. Jobs and session credentials reset on every service start.
 
 The first submission creates a new owner and issues a user key in a signed, HttpOnly, same-site cookie. Only the internal provisioning code uses the bootstrap operator key. Job IDs are checked against the owner by the application. The public routes omit administration, bulk submission, metrics and dead-letter handling. Use sample text only. Jobs remain in the temporary database until restart, even after a browser session ends.
 

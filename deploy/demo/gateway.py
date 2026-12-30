@@ -8,7 +8,7 @@ import time
 from collections import deque
 from datetime import datetime, timezone
 from http.client import HTTPConnection, HTTPException
-from threading import Lock
+from threading import Event, Lock, Thread
 
 from flask import Flask, abort, request, send_from_directory, session
 from waitress import serve
@@ -23,6 +23,7 @@ app.config.update(
     MAX_CONTENT_LENGTH=8192,
 )
 operator = os.environ["JOB_BOOTSTRAP_API_KEY"]
+ready = Event()
 lock = Lock()
 windows = {"owners": deque(), "writes": deque(), "reads": deque()}
 
@@ -46,7 +47,7 @@ def upstream(path, token=None, body=None, *, post=False, key=None):
         headers["Idempotency-Key"] = key
     if body is not None:
         headers["Content-Type"] = "application/json"
-    connection = HTTPConnection("127.0.0.1", 8080, timeout=5)
+    connection = HTTPConnection("127.0.0.1", 8080, timeout=12 if post else 5)
     try:
         connection.request("POST" if post else "GET", path,
                            json.dumps(body) if body is not None else None, headers)
@@ -64,6 +65,8 @@ def upstream(path, token=None, body=None, *, post=False, key=None):
 def protect():
     if request.path in ("/", "/style.css", "/mark.svg", "/app.js", "/healthz"):
         return
+    if not ready.is_set():
+        abort(503)
     if request.method == "POST":
         if request.headers.get("X-Demo") != "1":
             abort(403)
@@ -102,10 +105,50 @@ def static_asset():
 
 @app.get("/healthz")
 def health():
+    if not ready.is_set():
+        abort(503)
     data, _ = upstream("/actuator/health")
     if data.get("status") != "UP":
         abort(503)
     return {"status": "ok"}
+
+
+def provision():
+    owner, _ = upstream("/api/v1/admin/owners", operator,
+                        {"name": "Demo", "submissionLimitPerMinute": 12}, post=True)
+    issued, _ = upstream(f"/api/v1/admin/owners/{owner['id']}/keys", operator,
+                         {"name": "Browser", "role": "USER"}, post=True)
+    return issued["token"]
+
+
+def warm_up():
+    """Exercise the full path once before accepting public jobs, including after sleep."""
+    token = None
+    job_id = None
+    deadline = time.monotonic() + 600
+    while time.monotonic() < deadline:
+        try:
+            if token is None:
+                upstream("/actuator/health")
+                token = provision()
+            if job_id is None:
+                job, _ = upstream("/api/v1/jobs", token,
+                                  {"type": "WORD_COUNT", "text": "worker ready"},
+                                  post=True, key="startup")
+                job_id = job["id"]
+            job, _ = upstream(f"/api/v1/jobs/{job_id}", token)
+            if job["status"] == "SUCCEEDED" and job["result"]["wordCount"] == 2:
+                print("Startup job verified", flush=True)
+                ready.set()
+                return
+            if job["status"] in ("FAILED", "CANCELLED"):
+                break
+        except WebError:
+            # The JVM may be starting or the operator key may still be initializing.
+            pass
+        time.sleep(2)
+    print("Startup job verification failed", flush=True)
+    os._exit(1)
 
 
 def user():
@@ -141,11 +184,7 @@ def submit():
     key = request_key()
     if "key" not in session:
         admit("owners", 20)
-        owner, _ = upstream("/api/v1/admin/owners", operator,
-                            {"name": "Demo", "submissionLimitPerMinute": 12}, post=True)
-        issued, _ = upstream(f"/api/v1/admin/owners/{owner['id']}/keys", operator,
-                             {"name": "Browser", "role": "USER"}, post=True)
-        session["key"] = issued["token"]
+        session["key"] = provision()
     return upstream("/api/v1/jobs", user(), data, post=True, key=key)
 
 
@@ -173,5 +212,6 @@ def action(job_id):
 
 
 if __name__ == "__main__":
+    Thread(target=warm_up, daemon=True).start()
     serve(app, host="0.0.0.0", port=int(os.getenv("PORT", "10000")),
           threads=4, connection_limit=64, max_request_body_size=8192, expose_tracebacks=False)
