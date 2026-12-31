@@ -1,6 +1,6 @@
 package com.maneesh.jobplatform.worker;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.maneesh.jobplatform.jobs.JobType;
 import java.util.Locale;
 import org.junit.jupiter.api.Test;

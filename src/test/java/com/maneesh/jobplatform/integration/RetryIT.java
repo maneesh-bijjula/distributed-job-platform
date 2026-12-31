@@ -1,6 +1,6 @@
 package com.maneesh.jobplatform.integration;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.maneesh.jobplatform.JobPlatformApplication;
 import com.maneesh.jobplatform.deadletter.*;
 import com.maneesh.jobplatform.jobs.*;

@@ -8,8 +8,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.autoconfigure.actuate.observability.AutoConfigureObservability;
-import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.micrometer.metrics.test.autoconfigure.AutoConfigureMetrics;
+import org.springframework.boot.resttestclient.TestRestTemplate;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.*;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -19,7 +19,7 @@ import static org.assertj.core.api.Assertions.*;
 @SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT,properties={
         "jobs.dispatcher.enabled=false","jobs.worker.enabled=false"})
 @DirtiesContext(classMode=DirtiesContext.ClassMode.AFTER_CLASS)
-@AutoConfigureObservability
+@AutoConfigureMetrics
 class BatchIT extends AuthenticatedIntegrationTest {
     @Autowired JdbcTemplate jdbc;
     @Autowired ApiKeyService keys;
@@ -37,10 +37,10 @@ class BatchIT extends AuthenticatedIntegrationTest {
     private Map<String,Object> item(String key,String text) {
         return Map.of("idempotencyKey",key,"job",Map.of("type","UPPERCASE","text",text));
     }
-    private ResponseEntity<com.fasterxml.jackson.databind.JsonNode> submit(Actor actor,List<Map<String,Object>> items) {
+    private ResponseEntity<tools.jackson.databind.JsonNode> submit(Actor actor,List<Map<String,Object>> items) {
         var headers=new HttpHeaders();headers.setBearerAuth(actor.token());
         return client.exchange("http://localhost:"+port+"/api/v1/jobs/batch",HttpMethod.POST,
-                new HttpEntity<>(Map.of("items",items),headers),com.fasterxml.jackson.databind.JsonNode.class);
+                new HttpEntity<>(Map.of("items",items),headers),tools.jackson.databind.JsonNode.class);
     }
 
     @Test void mixedQuotaResultsRetainEachCommittedJobAndReplayRemainsFreeAtLimit() throws InterruptedException {

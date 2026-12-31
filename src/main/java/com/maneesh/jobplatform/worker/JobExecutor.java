@@ -1,6 +1,6 @@
 package com.maneesh.jobplatform.worker;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.maneesh.jobplatform.config.ExecutionProperties;
 import java.util.UUID;
 import java.util.concurrent.ScheduledThreadPoolExecutor;

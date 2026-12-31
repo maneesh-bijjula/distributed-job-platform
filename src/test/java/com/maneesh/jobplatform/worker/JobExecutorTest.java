@@ -1,6 +1,6 @@
 package com.maneesh.jobplatform.worker;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.maneesh.jobplatform.config.ExecutionProperties;
 import com.maneesh.jobplatform.jobs.*;
 import java.time.Instant;

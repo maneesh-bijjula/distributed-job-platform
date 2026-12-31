@@ -4,9 +4,9 @@
 
 The HTTP API and worker use the same Java image. Compose starts them as separate processes with different Spring settings.
 
-## Run version 4.0.0
+## Run version 4.0.1
 
-Use a clean checkout of [v4.0.0](https://github.com/maneesh-bijjula/distributed-job-platform/releases/tag/v4.0.0) with Docker Compose and Python 3. From the repository root, run these commands in a new shell.
+Use a clean checkout of [v4.0.1](https://github.com/maneesh-bijjula/distributed-job-platform/releases/tag/v4.0.1) with Docker Compose and Python 3. From the repository root, run these commands in a new shell.
 
 ```sh
 python3 scripts/init-auth.py

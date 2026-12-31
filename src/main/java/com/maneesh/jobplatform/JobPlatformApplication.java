@@ -8,7 +8,7 @@ import com.maneesh.jobplatform.config.ExecutionProperties;
 import com.maneesh.jobplatform.config.MetricsProperties;
 import com.maneesh.jobplatform.config.DispatchProperties;
 import com.maneesh.jobplatform.config.CapacityProperties;
-import org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration;
+import org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration;
 
 @EnableScheduling
 @EnableConfigurationProperties({ExecutionProperties.class,MetricsProperties.class,DispatchProperties.class,CapacityProperties.class})

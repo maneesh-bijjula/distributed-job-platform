@@ -1,6 +1,6 @@
 package com.maneesh.jobplatform.api;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.maneesh.jobplatform.deadletter.*;
 import com.maneesh.jobplatform.auth.ApiPrincipal;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;

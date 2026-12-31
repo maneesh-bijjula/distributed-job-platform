@@ -1,8 +1,8 @@
 package com.maneesh.jobplatform.jobs;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
@@ -188,7 +188,7 @@ public class JobRepository {
                     deadline == null ? null : deadline.toInstant(), rs.getInt("generation"),
                     new RetryPolicy(rs.getInt("max_attempts"), rs.getInt("initial_backoff_seconds"), rs.getInt("max_backoff_seconds")),
                     rs.getTimestamp("retry_at") == null ? null : rs.getTimestamp("retry_at").toInstant(), rs.getObject("owner_id",UUID.class));
-        } catch (JsonProcessingException exception) {
+        } catch (JacksonException exception) {
             throw new SQLException("Invalid stored job result", exception);
         }
     }

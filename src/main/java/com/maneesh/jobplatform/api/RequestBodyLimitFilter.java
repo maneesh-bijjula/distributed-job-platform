@@ -1,6 +1,6 @@
 package com.maneesh.jobplatform.api;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.maneesh.jobplatform.auth.ApiKeyFilter;
 import jakarta.servlet.*;
 import jakarta.servlet.http.*;

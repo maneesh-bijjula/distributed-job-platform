@@ -1,6 +1,6 @@
 package com.maneesh.jobplatform.config;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.maneesh.jobplatform.auth.*;
 import com.maneesh.jobplatform.api.RequestBodyLimitFilter;
 import jakarta.servlet.DispatcherType;

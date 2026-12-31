@@ -1,5 +1,5 @@
 services:
   api:
-    image: ${JOB_PLATFORM_IMAGE:-ghcr.io/maneesh-bijjula/distributed-job-platform:4.0.0}
+    image: ${JOB_PLATFORM_IMAGE:-ghcr.io/maneesh-bijjula/distributed-job-platform:4.0.1}
   worker:
-    image: ${JOB_PLATFORM_IMAGE:-ghcr.io/maneesh-bijjula/distributed-job-platform:4.0.0}
+    image: ${JOB_PLATFORM_IMAGE:-ghcr.io/maneesh-bijjula/distributed-job-platform:4.0.1}

@@ -1,6 +1,6 @@
 package com.maneesh.jobplatform.api;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.maneesh.jobplatform.auth.*;
 import com.maneesh.jobplatform.validation.WellFormedUnicode;
 import com.maneesh.jobplatform.auth.AccessRecords.*;

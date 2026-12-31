@@ -6,7 +6,7 @@ COPY src ./src
 RUN mvn -B -q package -DskipTests
 
 FROM eclipse-temurin:21-jre-alpine
-RUN addgroup -S jobs && adduser -S jobs -G jobs
+RUN apk upgrade --no-cache && addgroup -S jobs && adduser -S jobs -G jobs
 WORKDIR /app
 COPY --from=build --chown=jobs:jobs /build/target/distributed-job-platform-0.1.0.jar app.jar
 USER jobs

@@ -29,26 +29,28 @@ spring:
         default-requeue-rejected: false
         retry:
           enabled: true
-          max-attempts: 3
+          max-retries: 2
           initial-interval: 500ms
           multiplier: 2
           max-interval: 2s
   jackson:
-    parser:
+    read:
       strict-duplicate-detection: true
     deserialization:
       fail-on-trailing-tokens: true
+      # Optional primitive priority defaults to zero when omitted.
+      fail-on-null-for-primitives: false
       fail-on-unknown-properties: true
-      fail-on-numbers-for-enums: true
       accept-float-as-int: false
   mvc:
     problemdetails:
       enabled: true
+  web:
+    error:
+      include-message: never
+      include-stacktrace: never
 server:
   shutdown: graceful
-  error:
-    include-message: never
-    include-stacktrace: never
   tomcat:
     max-http-form-post-size: 128KB
 jobs:

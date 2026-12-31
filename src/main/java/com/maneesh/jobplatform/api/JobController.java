@@ -3,7 +3,7 @@ package com.maneesh.jobplatform.api;
 import com.maneesh.jobplatform.jobs.Job;
 import com.maneesh.jobplatform.jobs.JobEvent;
 import com.maneesh.jobplatform.jobs.JobAttempt;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.maneesh.jobplatform.jobs.JobService;
 import com.maneesh.jobplatform.jobs.JobStatus;
 import jakarta.validation.Valid;
