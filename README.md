@@ -4,6 +4,8 @@ An asynchronous job service built with **Java 21, Spring Boot, PostgreSQL, and R
 
 **[Open the live job console](https://distributed-job-platform-hjkr.onrender.com)** · [Run locally](#run-locally) · [API reference](docs/api.md) · [Architecture and demo](docs/project-walkthrough.md) · [Deployment](docs/deployment.md) · [Release verification](docs/release-review.md)
 
+[![GitHub release](https://img.shields.io/github/v/release/maneesh-bijjula/distributed-job-platform)](https://github.com/maneesh-bijjula/distributed-job-platform/releases/latest) [![Release containers](https://github.com/maneesh-bijjula/distributed-job-platform/actions/workflows/packages.yml/badge.svg)](https://github.com/maneesh-bijjula/distributed-job-platform/actions/workflows/packages.yml) · [Run the published images](docs/packages.md)
+
 ## Benchmark highlights
 
 | Result | Measured achievement | Evidence |
